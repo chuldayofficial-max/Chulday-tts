@@ -23,16 +23,17 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project ZIP
         run: |
           unzip -q CHULDAY_TTS_Android_Project.zip -d project-src
-          PROJECT_DIR=$(dirname "$(find project-src -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          PROJECT_DIR=$(dirname "$(find project-src \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Set up Gradle
@@ -48,4 +49,3 @@ jobs:
         with:
           name: CHULDAY-TTS-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
-          
