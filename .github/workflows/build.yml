@@ -36,7 +36,40 @@ jobs:
           PROJECT_DIR=$(dirname "$(find project-src \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)")
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
-      - name: Set up Gradle
+      - name: 
+      - name: Align Java and Kotlin targets
+        run: |
+          FILE="$PROJECT_DIR/app/build.gradle.kts"
+          python3 - "$FILE" <<'PY'
+          import sys
+          import re
+          from pathlib import Path
+
+          p = Path(sys.argv[1])
+          s = p.read_text()
+
+          s = s.replace(
+              "JavaVersion.VERSION_1_8",
+              "JavaVersion.VERSION_17"
+          )
+
+          if "compileOptions" not in s:
+              s = re.sub(
+                  r'(android\s*\{)',
+                  r'''\1
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+          ''',
+                  s,
+                  count=1
+              )
+
+          p.write_text(s)
+          print("Java target updated to 17")
+          PY
+          Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
